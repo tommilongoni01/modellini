@@ -1,0 +1,7 @@
+# --- Dati privati: non vanno pubblicati su GitHub (il repository è pubblico) ---
+# File Excel originali, foto estratte e script con i dati veri della collezione: solo in locale.
+*.xlsx
+importazione/
+web/seed/
+supabase/*-privato.sql
+.DS_Store

@@ -1,0 +1,16 @@
+{
+    "name": "Modellini",
+    "short_name": "Modellini",
+    "description": "Archivio della collezione di modellini.",
+    "lang": "it",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#F2F2F7",
+    "theme_color": "#B3261E",
+    "icons": [
+        { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}
