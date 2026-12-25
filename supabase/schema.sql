@@ -116,6 +116,13 @@ begin
     end loop;
 end $$;
 
+-- Permessi delle tabelle (aggiornamento 01): solo gli utenti collegati, mai gli anonimi.
+-- Poi le regole RLS qui sopra decidono chi legge e chi modifica.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on membri, modellini, desideri, impostazioni to authenticated;
+revoke all on membri, modellini, desideri, impostazioni from anon;
+grant execute on function email_corrente(), is_membro(), is_editor() to authenticated;
+
 -- ---------------------------------------------------------------------
 -- Foto: spazio privato "file" (foto/… grandi, miniature/… piccole), link firmati a tempo.
 -- ---------------------------------------------------------------------
