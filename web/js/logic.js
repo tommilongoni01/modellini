@@ -47,8 +47,19 @@ function confrontaPosti(a, b) {
     return a.localeCompare(b, 'it');
 }
 
+/// Nome di un gruppo "cod" con la sua descrizione dalla legenda: "A1 · 911 GT3 / touring".
+export function nomeGruppo(cod, legenda = {}) {
+    if (!cod) return 'Senza gruppo';
+    return legenda[cod] ? `${cod} · ${legenda[cod]}` : `Gruppo ${cod}`;
+}
+
+/// La legenda dei gruppi (cod → descrizione) salvata nelle impostazioni.
+export function legendaGruppi(impostazioni) {
+    return impostazioni.find(r => r.chiave === 'gruppi')?.valore ?? {};
+}
+
 /// Gruppi per l'elenco: [{ chiave, titolo, modellini }] per scaffale oppure per cod (A1, A2…, P).
-export function raggruppa(modellini, per = 'scaffale') {
+export function raggruppa(modellini, per = 'scaffale', legenda = {}) {
     const gruppi = new Map();
     for (const m of modellini) {
         const k = (per === 'cod' ? m.cod : m.scaffale)?.trim() ?? '';
@@ -60,7 +71,7 @@ export function raggruppa(modellini, per = 'scaffale') {
         : confrontaPosti);
     return chiavi.map(k => ({
         chiave: k,
-        titolo: per === 'cod' ? (k ? `Gruppo ${k}` : 'Senza gruppo') : nomePosto(k),
+        titolo: per === 'cod' ? nomeGruppo(k, legenda) : nomePosto(k),
         modellini: gruppi.get(k).sort((a, b) => confrontaNumeri(a.numero, b.numero))
     }));
 }

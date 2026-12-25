@@ -53,7 +53,7 @@ export const Collezione = {
             const perCasa = this.casa === 'tutte' ? db.modellini : db.modellini.filter(m => m.casa === this.casa);
             return L.cerca(perCasa, this.testo);
         },
-        gruppi() { return L.raggruppa(this.filtrati, this.per); },
+        gruppi() { return L.raggruppa(this.filtrati, this.per, L.legendaGruppi(db.impostazioni)); },
         sottotitolo() {
             const n = db.modellini.length;
             if (!n) return '';
@@ -103,7 +103,7 @@ export const ModellinoPagina = {
           <Gruppo titolo="Dove si trova">
             <Riga titolo="Casa" :valore="m.casa || '–'"/>
             <Riga titolo="Posto" :valore="L.nomePosto(m.scaffale)"/>
-            <Riga v-if="m.cod" titolo="Gruppo" :valore="m.cod"/>
+            <Riga v-if="m.cod" titolo="Gruppo" :valore="L.nomeGruppo(m.cod, L.legendaGruppi(db.impostazioni))"/>
           </Gruppo>
 
           <Gruppo titolo="Auto">
@@ -148,7 +148,7 @@ export const ModellinoPagina = {
         }
     },
     methods: { puoModificare },
-    setup() { return { L }; }
+    setup() { return { db, L }; }
 };
 
 // ---------------------------------------------------------------------

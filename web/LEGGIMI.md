@@ -59,6 +59,18 @@ L'azione `risveglio.yml` fa una piccola richiesta due volte a settimana: Supabas
 Apri l'indirizzo in Safari → **Condividi** → **Aggiungi alla schermata Home**. Al primo avvio si inserisce la propria email e il codice ricevuto; poi si resta collegati.
 Le altre persone si aggiungono da **Impostazioni → Persone** (*Sola lettura* o *Può modificare*).
 
+## Importazione dall'Excel (una tantum, dal Mac)
+
+1. Prepara i dati (il file Excel e lo ZIP non vanno mai nel repository):
+   ```bash
+   cd ~/Documents/Modellini
+   python3 strumenti/prepara-importazione.py "percorso/del/file.xlsx" importazione/importazione.zip
+   python3 -m http.server 8765
+   ```
+2. In Safari apri http://127.0.0.1:8765/web/ ed entra con la tua email (serve il ruolo *Può modificare*).
+3. Apri http://127.0.0.1:8765/strumenti/importa.html, scegli `importazione/importazione.zip` e premi **Importa**.
+   Si può ripetere: aggiorna gli stessi modellini e non ricarica le foto già presenti.
+
 ## Offline
 
 L'app si apre anche senza rete: mostra i dati dell'ultimo caricamento e le foto già viste, in sola lettura (striscia grigia in alto). Tornata la rete, si aggiorna da sola.
