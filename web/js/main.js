@@ -6,6 +6,7 @@ import { nav, pila, cambiaScheda, SCHEDE } from './nav.js';
 import { Accesso, NonAutorizzato } from './views/accesso.js';
 import * as collezione from './views/collezione.js';
 import * as impostazioni from './views/impostazioni.js';
+import { Vetrina } from './views/vetrina.js';
 import * as f from './format.js';
 
 // Errori visibili sullo schermo: utili quando l'app è installata sulla Home e non c'è la console.
@@ -26,6 +27,7 @@ const RADICI = {
 /// Pagine apribili nella pila di una scheda (nome → componente con prop "id").
 const PAGINE = {
     modellino: collezione.ModellinoPagina,
+    vetrina: Vetrina,
     backup: impostazioni.BackupPagina,
     persone: impostazioni.Persone
 };

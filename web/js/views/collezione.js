@@ -3,6 +3,7 @@ import { db, stato, salva, elimina, puoModificare, caricaFoto, rimuoviFoto } fro
 import { apri, indietro } from '../nav.js';
 import { preparaFoto } from '../immagini.js';
 import * as L from '../logic.js';
+import * as C from '../catalogo.js';
 
 // Scelte dell'elenco ricordate su questo dispositivo.
 const ricorda = (chiave, predefinito) => localStorage.getItem(`modellini.${chiave}`) ?? predefinito;
@@ -11,6 +12,7 @@ export const Collezione = {
     template: `
       <Pagina titolo="Collezione" grande :sottotitolo="sottotitolo">
         <template #azioni>
+          <button v-if="db.modellini.length" class="pulsante-barra" aria-label="Vetrina" title="Vetrina" @click="apri({ nome: 'vetrina' })"><Icona nome="vetrina"/></button>
           <button v-if="puoModificare()" class="pulsante-barra" aria-label="Nuovo modellino" @click="nuovo = true"><Icona nome="piu"/></button>
         </template>
 
@@ -25,6 +27,7 @@ export const Collezione = {
           </div>
           <div class="segmenti" role="group" aria-label="Raggruppa per">
             <button type="button" :class="{ attivo: per === 'scaffale' }" @click="scegliRaggruppamento('scaffale')">Scaffale</button>
+            <button type="button" :class="{ attivo: per === 'modello' }" @click="scegliRaggruppamento('modello')">Modello</button>
             <button type="button" :class="{ attivo: per === 'cod' }" @click="scegliRaggruppamento('cod')">Gruppo</button>
           </div>
         </div>
@@ -39,7 +42,7 @@ export const Collezione = {
           <Riga v-for="m in g.modellini" :key="m.id" class="riga-modellino" freccia @click="apri({ nome: 'modellino', id: m.id })">
             <template #inizio><Foto :percorso="m.foto?.[0]" piccola/></template>
             <template #titolo>{{ L.nomeModellino(m) }}</template>
-            <template #sottotitolo>{{ L.dettaglioModellino(m) }}</template>
+            <template #sottotitolo>{{ sottotitoloRiga(m) }}</template>
             <template #fine><span class="numero-collezione">{{ m.numero }}</span></template>
           </Riga>
         </Gruppo>
@@ -53,7 +56,17 @@ export const Collezione = {
             const perCasa = this.casa === 'tutte' ? db.modellini : db.modellini.filter(m => m.casa === this.casa);
             return L.cerca(perCasa, this.testo);
         },
-        gruppi() { return L.raggruppa(this.filtrati, this.per, L.legendaGruppi(db.impostazioni)); },
+        gruppi() {
+            if (this.per !== 'modello') return L.raggruppa(this.filtrati, this.per, L.legendaGruppi(db.impostazioni));
+            // Catalogo: una sezione per generazione, in ordine (911 · 992, 911 · 991… poi le altre linee).
+            const sezioni = new Map();
+            for (const m of [...this.filtrati].sort(C.confrontaCatalogo)) {
+                const c = C.categoria(m), k = C.chiaveSezione(c);
+                if (!sezioni.has(k)) sezioni.set(k, { chiave: k, titolo: C.titoloSezione(c), modellini: [] });
+                sezioni.get(k).modellini.push(m);
+            }
+            return [...sezioni.values()];
+        },
         sottotitolo() {
             const n = db.modellini.length;
             if (!n) return '';
@@ -64,7 +77,14 @@ export const Collezione = {
     methods: {
         puoModificare, apri,
         scegliCasa(v) { this.casa = v; localStorage.setItem('modellini.casa', v); },
-        scegliRaggruppamento(v) { this.per = v; localStorage.setItem('modellini.raggruppa', v); }
+        scegliRaggruppamento(v) { this.per = v; localStorage.setItem('modellini.raggruppa', v); },
+        // Nel catalogo ogni riga dice anche la famiglia (GT3, Turbo…) o, per le altre linee, il modello.
+        sottotitoloRiga(m) {
+            if (this.per !== 'modello') return L.dettaglioModellino(m);
+            const c = C.categoria(m);
+            const prima = c.famiglia?.nome ?? (c.linea.chiave === 'altre' ? '' : c.generazione.nome);
+            return [prima, L.dettaglioModellino(m)].filter(Boolean).join(' · ');
+        }
     },
     setup() { return { db, L }; }
 };
@@ -107,6 +127,7 @@ export const ModellinoPagina = {
           </Gruppo>
 
           <Gruppo titolo="Auto">
+            <Riga titolo="Catalogo" :valore="C.titoloCategoria(C.categoria(m))"/>
             <Riga v-for="r in righeAuto" :key="r.titolo" :titolo="r.titolo" :valore="r.valore"/>
           </Gruppo>
 
@@ -148,7 +169,7 @@ export const ModellinoPagina = {
         }
     },
     methods: { puoModificare },
-    setup() { return { db, L }; }
+    setup() { return { db, L, C }; }
 };
 
 // ---------------------------------------------------------------------

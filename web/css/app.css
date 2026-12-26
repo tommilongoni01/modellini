@@ -508,3 +508,52 @@ button.laterale-utente:hover, button.laterale-utente.attiva { background: var(--
 .foto-aggiungi { width: 76px; height: 76px; border-radius: 12px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     color: var(--accento); background: color-mix(in srgb, var(--accento) 10%, transparent); font-size: 12px; font-weight: 600; cursor: pointer; }
 .foto-aggiungi.disabilitato { opacity: .4; cursor: default; }
+
+/* ---- Vetrina: un modellino alla volta, come la scelta dell'auto in un videogioco ---- */
+.vetrina { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; overflow: hidden; outline: none;
+    color: #fff; background: radial-gradient(120% 70% at 50% 38%, #3a3a40 0%, #17171a 55%, #050506 100%); }
+.vetrina::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,.55)); }
+.vetrina-testa { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 10px) 16px 6px; z-index: 2; }
+.vetrina-pulsante { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+    background: rgba(255,255,255,.14); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.vetrina-pulsante:disabled { opacity: .3; }
+.vetrina-conteggio { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; color: rgba(255,255,255,.7); }
+.vetrina-sezioni { display: flex; gap: 8px; overflow-x: auto; padding: 6px 16px 4px; scrollbar-width: none; z-index: 2; flex: none; }
+.vetrina-sezioni::-webkit-scrollbar { display: none; }
+.vetrina-sezioni button { flex: none; padding: 6px 12px; border-radius: 99px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.75);
+    background: rgba(255,255,255,.1); white-space: nowrap; transition: background .2s, color .2s; }
+.vetrina-sezioni button span { margin-left: 6px; font-weight: 500; opacity: .6; }
+.vetrina-sezioni button.attiva { background: #fff; color: #000; }
+.vetrina-pista { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+    padding: 0 calc((100% - var(--carta)) / 2); --carta: min(78vw, 720px); scrollbar-width: none; z-index: 1; }
+.vetrina-pista::-webkit-scrollbar { display: none; }
+.vetrina-carta { flex: none; width: var(--carta); scroll-snap-align: center; display: flex; align-items: center; justify-content: center;
+    padding: 18px 10px 40px; transform: scale(.78); opacity: .35; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s; }
+.vetrina-carta.attiva { transform: scale(1); opacity: 1; }
+/* Palco: la foto su una pedana con luce dall'alto e riflesso sul pavimento */
+.vetrina-palco { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 100%; }
+.vetrina-palco::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: -26px; height: 30px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0,0,0,.7), transparent); filter: blur(4px); }
+.vetrina-palco .foto { width: 100%; height: 100%; border-radius: 18px; background: rgba(255,255,255,.06); color: rgba(255,255,255,.3);
+    box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08) inset;
+    -webkit-box-reflect: below 6px linear-gradient(transparent 72%, rgba(255,255,255,.18)); }
+.vetrina-freccia { position: absolute; top: 46%; z-index: 3; width: 44px; height: 44px; border-radius: 50%; display: none; place-items: center;
+    color: #fff; background: rgba(255,255,255,.14); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.vetrina-freccia.sinistra { left: 16px; } .vetrina-freccia.destra { right: 16px; }
+.vetrina-freccia:disabled { opacity: .25; }
+@media (hover: hover) and (pointer: fine), (min-width: 860px) { .vetrina-freccia { display: grid; } }
+.vetrina-targa { z-index: 2; padding: 0 20px calc(env(safe-area-inset-bottom) + 22px); text-align: center; animation: targa .35s ease-out; flex: none; }
+@keyframes targa { from { opacity: 0; transform: translateY(8px); } }
+.vetrina-categoria { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #FF6B5E; }
+.vetrina-targa h1 { margin: 4px 0 14px; font-size: clamp(22px, 4.6vw, 34px); line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
+.vetrina-dati { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; margin: 0 auto 14px;
+    border-radius: 14px; background: rgba(255,255,255,.08); overflow: hidden; }
+.vetrina-dati div { padding: 10px 6px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vetrina-dati div + div { border-left: 1px solid rgba(255,255,255,.08); }
+.vetrina-dati small { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.55); }
+.vetrina-dati strong { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vetrina .etichette { justify-content: center; }
+.vetrina .etichetta { background: rgba(255,255,255,.12); color: #fff; }
+.vetrina .etichetta.corsa { background: rgba(10,132,255,.3); }
+@media (max-height: 640px) { .vetrina-dati { margin-bottom: 8px; } .vetrina-targa .etichette { display: none; } }
