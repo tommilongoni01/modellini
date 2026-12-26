@@ -1,4 +1,4 @@
-// Collezione: elenco raggruppato per scaffale (o per gruppo "cod"), scheda del modellino e foglio per modificarlo.
+// Collezione: elenco raggruppato per scaffale o per modello (catalogo), scheda del modellino e foglio per modificarlo.
 import { db, stato, salva, elimina, puoModificare, caricaFoto, rimuoviFoto } from '../store.js';
 import { apri, indietro } from '../nav.js';
 import { preparaFoto } from '../immagini.js';
@@ -28,7 +28,6 @@ export const Collezione = {
           <div class="segmenti" role="group" aria-label="Raggruppa per">
             <button type="button" :class="{ attivo: per === 'scaffale' }" @click="scegliRaggruppamento('scaffale')">Scaffale</button>
             <button type="button" :class="{ attivo: per === 'modello' }" @click="scegliRaggruppamento('modello')">Modello</button>
-            <button type="button" :class="{ attivo: per === 'cod' }" @click="scegliRaggruppamento('cod')">Gruppo</button>
           </div>
         </div>
 
@@ -49,7 +48,7 @@ export const Collezione = {
 
         <ModellinoFoglio v-if="nuovo" @chiudi="nuovo = false"/>
       </Pagina>`,
-    data() { return { testo: '', casa: ricorda('casa', 'tutte'), per: ricorda('raggruppa', 'scaffale'), nuovo: false }; },
+    data() { return { testo: '', casa: ricorda('casa', 'tutte'), per: ricorda('raggruppa', 'scaffale') === 'modello' ? 'modello' : 'scaffale', nuovo: false }; },
     computed: {
         sceltaCase() { return [{ valore: 'tutte', nome: 'Tutte' }, ...L.CASE]; },
         filtrati() {
@@ -57,7 +56,7 @@ export const Collezione = {
             return L.cerca(perCasa, this.testo);
         },
         gruppi() {
-            if (this.per !== 'modello') return L.raggruppa(this.filtrati, this.per, L.legendaGruppi(db.impostazioni));
+            if (this.per !== 'modello') return L.raggruppa(this.filtrati);
             // Catalogo: una sezione per generazione, in ordine (911 · 992, 911 · 991… poi le altre linee).
             const sezioni = new Map();
             for (const m of [...this.filtrati].sort(C.confrontaCatalogo)) {
@@ -123,7 +122,6 @@ export const ModellinoPagina = {
           <Gruppo titolo="Dove si trova">
             <Riga titolo="Casa" :valore="m.casa || '–'"/>
             <Riga titolo="Posto" :valore="L.nomePosto(m.scaffale)"/>
-            <Riga v-if="m.cod" titolo="Gruppo" :valore="L.nomeGruppo(m.cod, L.legendaGruppi(db.impostazioni))"/>
           </Gruppo>
 
           <Gruppo titolo="Auto">
@@ -204,7 +202,6 @@ export const ModellinoFoglio = {
           <CampoTesto v-model="m.numero" etichetta="Numero" segnaposto="es. 42A"/>
           <CampoScelta v-model="m.casa" etichetta="Casa" :opzioni="opzioniCase"/>
           <CampoTesto v-model="m.scaffale" etichetta="Posto" segnaposto="1–5, sala, camera…" :suggerimenti="posti"/>
-          <CampoTesto v-model="m.cod" etichetta="Gruppo" segnaposto="es. A3" :suggerimenti="usati('cod')"/>
         </Gruppo>
 
         <Gruppo titolo="Auto">

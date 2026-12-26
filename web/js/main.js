@@ -7,6 +7,8 @@ import { Accesso, NonAutorizzato } from './views/accesso.js';
 import * as collezione from './views/collezione.js';
 import * as impostazioni from './views/impostazioni.js';
 import { Vetrina } from './views/vetrina.js';
+import { Cerca } from './views/cerca.js';
+import { Statistiche } from './views/statistiche.js';
 import * as f from './format.js';
 
 // Errori visibili sullo schermo: utili quando l'app è installata sulla Home e non c'è la console.
@@ -21,6 +23,8 @@ window.addEventListener('unhandledrejection', e => mostraErrore(e.reason?.messag
 
 const RADICI = {
     collezione: collezione.Collezione,
+    statistiche: Statistiche,
+    cerca: Cerca,
     impostazioni: impostazioni.Impostazioni
 };
 
@@ -34,6 +38,8 @@ const PAGINE = {
 
 const ETICHETTE = {
     collezione: { nome: 'Collezione', icona: 'auto' },
+    statistiche: { nome: 'Statistiche', icona: 'grafico' },
+    cerca: { nome: 'Cerca', icona: 'ricerca' },
     impostazioni: { nome: 'Impostazioni', icona: 'ingranaggio' }
 };
 

@@ -2,6 +2,7 @@
 const P = {
     auto: '<path d="M3 16v-3.2l2.2-4.6A2 2 0 0 1 7 7h10a2 2 0 0 1 1.8 1.2l2.2 4.6V16a1 1 0 0 1-1 1h-1"/><path d="M6 17H4a1 1 0 0 1-1-1M9 17h6"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M4 12.5h16"/>',
     bandieraScacchi: '<path d="M5 21V4M5 4h14v9H5"/><path d="M5 4h3.5v3H5zM12 4h3.5v3H12zM8.5 7H12v3H8.5zM15.5 7H19v3h-3.5zM5 10h3.5v3H5zM12 10h3.5v3H12z" fill="currentColor" stroke="none"/>',
+    grafico: '<path d="M4 20h16"/><rect x="5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="5" width="3" height="12" rx="1"/><rect x="16" y="8" width="3" height="9" rx="1"/>',
     vetrina: '<rect x="7" y="4" width="10" height="13" rx="2"/><path d="M3.5 7v7M20.5 7v7M9 20.5h6"/>',
     scaffale: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18"/>',
     scatola: '<path d="M3 7 12 3l9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/>',

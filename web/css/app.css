@@ -557,3 +557,29 @@ button.laterale-utente:hover, button.laterale-utente.attiva { background: var(--
 .vetrina .etichetta { background: rgba(255,255,255,.12); color: #fff; }
 .vetrina .etichetta.corsa { background: rgba(10,132,255,.3); }
 @media (max-height: 640px) { .vetrina-dati { margin-bottom: 8px; } .vetrina-targa .etichette { display: none; } }
+
+/* ---- Cerca: "Ce l'ho già?" ---- */
+.esito-ricerca { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin: 4px 0 18px; border-radius: 14px; }
+.esito-ricerca div { display: flex; flex-direction: column; }
+.esito-ricerca strong { font-size: 1.05em; }
+.esito-ricerca span { font-size: .85em; color: var(--secondario); }
+.esito-ricerca.si { background: color-mix(in srgb, var(--verde) 16%, transparent); }
+.esito-ricerca.si .icona { color: var(--verde); }
+.esito-ricerca.no { background: var(--riempimento); }
+.esito-ricerca.no .icona { color: var(--secondario); }
+.riga-altri { width: 100%; justify-content: center; color: var(--accento); font-weight: 500; }
+
+/* ---- Statistiche ---- */
+.riquadri-numeri { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 4px 0 22px; }
+.riquadro-numero { background: var(--cella); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.riquadro-numero strong { font-size: 1.75em; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.riquadro-numero span { font-size: .85em; color: var(--secondario); }
+.riquadro-numero small { font-size: .75em; color: var(--secondario); }
+.barre { padding: 8px 16px 10px; }
+.barra-riga { display: grid; grid-template-columns: minmax(90px, 38%) 1fr 3.2ch; align-items: center; gap: 10px; min-height: 30px; }
+.barra-nome { font-size: .88em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra-traccia { height: 12px; display: flex; align-items: center; }
+/* Barra sottile, estremità arrotondata, partenza dalla linea di base */
+.barra-piena { display: block; height: 100%; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--accento); }
+.barra-piena.altri { background: var(--secondario); opacity: .55; }
+.barra-valore { font-size: .88em; text-align: right; font-variant-numeric: tabular-nums; color: var(--secondario); }

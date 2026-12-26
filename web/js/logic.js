@@ -47,31 +47,18 @@ function confrontaPosti(a, b) {
     return a.localeCompare(b, 'it');
 }
 
-/// Nome di un gruppo "cod" con la sua descrizione dalla legenda: "A1 · 911 GT3 / touring".
-export function nomeGruppo(cod, legenda = {}) {
-    if (!cod) return 'Senza gruppo';
-    return legenda[cod] ? `${cod} · ${legenda[cod]}` : `Gruppo ${cod}`;
-}
-
-/// La legenda dei gruppi (cod → descrizione) salvata nelle impostazioni.
-export function legendaGruppi(impostazioni) {
-    return impostazioni.find(r => r.chiave === 'gruppi')?.valore ?? {};
-}
-
-/// Gruppi per l'elenco: [{ chiave, titolo, modellini }] per scaffale oppure per cod (A1, A2…, P).
-export function raggruppa(modellini, per = 'scaffale', legenda = {}) {
+/// Sezioni dell'elenco per scaffale: [{ chiave, titolo, modellini }].
+export function raggruppa(modellini) {
     const gruppi = new Map();
     for (const m of modellini) {
-        const k = (per === 'cod' ? m.cod : m.scaffale)?.trim() ?? '';
+        const k = m.scaffale?.trim() ?? '';
         if (!gruppi.has(k)) gruppi.set(k, []);
         gruppi.get(k).push(m);
     }
-    const chiavi = [...gruppi.keys()].sort(per === 'cod'
-        ? (a, b) => (!a - !b) || a.localeCompare(b, 'it', { numeric: true })
-        : confrontaPosti);
+    const chiavi = [...gruppi.keys()].sort(confrontaPosti);
     return chiavi.map(k => ({
         chiave: k,
-        titolo: per === 'cod' ? nomeGruppo(k, legenda) : nomePosto(k),
+        titolo: nomePosto(k),
         modellini: gruppi.get(k).sort((a, b) => confrontaNumeri(a.numero, b.numero))
     }));
 }
@@ -79,7 +66,7 @@ export function raggruppa(modellini, per = 'scaffale', legenda = {}) {
 // Ricerca senza badare a maiuscole e accenti ("coupè" trova "Coupe").
 const semplifica = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const parole = t => semplifica(t).split(/[^a-z0-9]+/).filter(Boolean);
-const CAMPI_RICERCA = ['numero', 'marca', 'modello', 'tipo', 'versione', 'colore', 'anno', 'scala', 'produttore', 'codice', 'note', 'tiratura', 'cod'];
+const CAMPI_RICERCA = ['numero', 'marca', 'modello', 'tipo', 'versione', 'colore', 'anno', 'scala', 'produttore', 'codice', 'note', 'tiratura'];
 
 /// Ogni parola scritta deve essere l'inizio di una parola del modellino: "gt3 rs" trova le GT3 RS (e RSR),
 /// ma non ogni GT3 solo perché "Porsche" contiene "rs". "997.2" cerca 997 e 2, "1:18" cerca 1 e 18.
@@ -115,4 +102,25 @@ export function nuovoModellino(base = {}) {
 export function prossimoNumero(modellini) {
     const massimo = Math.max(0, ...modellini.map(m => parseInt(m.numero, 10)).filter(Number.isFinite));
     return String(massimo + 1);
+}
+
+/// Codici confrontati senza spazi, trattini, punti e maiuscole: "WAP0200200B" trova "WAP 020 020 0B".
+export const codiceSemplice = t => semplifica(t).replace(/[^a-z0-9]/g, '');
+
+/// "Ce l'ho già?": modellini che corrispondono alle parole scritte oppure al codice (anche scritto attaccato).
+export function cercaOvunque(modellini, testo) {
+    const codice = codiceSemplice(testo);
+    const perParole = new Set(cerca(modellini, testo));
+    return modellini.filter(m => perParole.has(m) || (codice.length >= 4 && codiceSemplice(m.codice).includes(codice)));
+}
+
+/// Stessa ricerca sui desideri (titolo, codice, note).
+export function cercaDesideri(desideri, testo) {
+    const cercate = parole(testo), codice = codiceSemplice(testo);
+    if (!cercate.length) return [];
+    return desideri.filter(d => {
+        const sue = ['titolo', 'codice', 'note'].flatMap(c => parole(d[c]));
+        return cercate.every(p => sue.some(w => w.startsWith(p)))
+            || (codice.length >= 4 && [d.codice, d.titolo].some(t => codiceSemplice(t).includes(codice)));
+    });
 }

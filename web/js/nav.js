@@ -1,7 +1,7 @@
 // Navigazione: una pila di pagine per ogni scheda, riflessa nell'indirizzo (#scheda/pagina:id/...).
 import { reactive, watch } from 'vue';
 
-export const SCHEDE = ['collezione', 'impostazioni'];
+export const SCHEDE = ['collezione', 'statistiche', 'cerca', 'impostazioni'];
 
 export const nav = reactive({
     scheda: 'collezione',
