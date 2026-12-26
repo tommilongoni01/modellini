@@ -4,6 +4,8 @@ import { apri, indietro } from '../nav.js';
 import { preparaFoto } from '../immagini.js';
 import * as L from '../logic.js';
 import * as C from '../catalogo.js';
+import { filtroCategorie, filtraCategorie, nomeCategoria, alternaCategoria, azzeraCategorie, legenda } from '../categorie.js';
+import { FoglioCategorie } from './categorie.js';
 
 // Scelte dell'elenco ricordate su questo dispositivo.
 const ricorda = (chiave, predefinito) => localStorage.getItem(`modellini.${chiave}`) ?? predefinito;
@@ -30,11 +32,21 @@ export const Collezione = {
             <button type="button" :class="{ attivo: per === 'modello' }" @click="scegliRaggruppamento('modello')">Modello</button>
           </div>
         </div>
+        <!-- Categorie scelte (A1 = 911 GT3…): si tolgono una a una o tutte insieme -->
+        <div class="filtro-categorie">
+          <button type="button" class="pillola-categorie" :class="{ attiva: filtroCategorie.scelte.length }" @click="categorieAperte = true">
+            <Icona nome="lista" :dimensione="16"/>{{ filtroCategorie.scelte.length ? 'Categorie (' + filtroCategorie.scelte.length + ')' : 'Categorie' }}
+          </button>
+          <button v-for="c in filtroCategorie.scelte" :key="c" type="button" class="pillola-categoria" :aria-label="'Togli ' + nomeCategoria(c)" @click="alternaCategoria(c)">
+            {{ nomeCategoria(c) }}<Icona nome="chiudi" :dimensione="12"/>
+          </button>
+          <button v-if="filtroCategorie.scelte.length > 1" type="button" class="pulsante-testo" @click="azzeraCategorie">Mostra tutte</button>
+        </div>
 
         <Vuoto v-if="!db.modellini.length" icona="auto" titolo="Nessun modellino"
                testo="Qui comparirà la collezione, divisa per scaffale." azione="Aggiungi il primo" @azione="nuovo = true"/>
         <Vuoto v-else-if="!gruppi.length" icona="ricerca" titolo="Nessun risultato" compatto
-               :testo="testo ? 'Nessun modellino corrisponde a “' + testo + '”.' : 'Nessun modellino a ' + casa + '.'"/>
+               :testo="testo ? 'Nessun modellino corrisponde a “' + testo + '”.' : (filtroCategorie.scelte.length ? 'Nessun modellino nelle categorie scelte.' : 'Nessun modellino a ' + casa + '.')"/>
 
         <Gruppo v-for="g in gruppi" :key="g.chiave" class="gruppo-modellini">
           <template #intestazione>{{ g.titolo }}<span class="conteggio">{{ g.modellini.length }}</span></template>
@@ -47,13 +59,15 @@ export const Collezione = {
         </Gruppo>
 
         <ModellinoFoglio v-if="nuovo" @chiudi="nuovo = false"/>
+        <FoglioCategorie v-if="categorieAperte" @chiudi="categorieAperte = false"/>
       </Pagina>`,
-    data() { return { testo: '', casa: ricorda('casa', 'tutte'), per: ricorda('raggruppa', 'scaffale') === 'modello' ? 'modello' : 'scaffale', nuovo: false }; },
+    components: { FoglioCategorie },
+    data() { return { testo: '', categorieAperte: false, casa: ricorda('casa', 'tutte'), per: ricorda('raggruppa', 'scaffale') === 'modello' ? 'modello' : 'scaffale', nuovo: false }; },
     computed: {
         sceltaCase() { return [{ valore: 'tutte', nome: 'Tutte' }, ...L.CASE]; },
         filtrati() {
             const perCasa = this.casa === 'tutte' ? db.modellini : db.modellini.filter(m => m.casa === this.casa);
-            return L.cerca(perCasa, this.testo);
+            return L.cerca(filtraCategorie(perCasa), this.testo);
         },
         gruppi() {
             if (this.per !== 'modello') return L.raggruppa(this.filtrati);
@@ -74,7 +88,7 @@ export const Collezione = {
         }
     },
     methods: {
-        puoModificare, apri,
+        puoModificare, apri, alternaCategoria, azzeraCategorie, nomeCategoria,
         scegliCasa(v) { this.casa = v; localStorage.setItem('modellini.casa', v); },
         scegliRaggruppamento(v) { this.per = v; localStorage.setItem('modellini.raggruppa', v); },
         // Nel catalogo ogni riga dice anche la famiglia (GT3, Turbo…) o, per le altre linee, il modello.
@@ -85,7 +99,7 @@ export const Collezione = {
             return [prima, L.dettaglioModellino(m)].filter(Boolean).join(' · ');
         }
     },
-    setup() { return { db, L }; }
+    setup() { return { db, L, filtroCategorie }; }
 };
 
 // ---------------------------------------------------------------------
@@ -122,6 +136,7 @@ export const ModellinoPagina = {
           <Gruppo titolo="Dove si trova">
             <Riga titolo="Casa" :valore="m.casa || '–'"/>
             <Riga titolo="Posto" :valore="L.nomePosto(m.scaffale)"/>
+            <Riga v-if="m.cod" titolo="Categoria" :valore="nomeCategoria(m.cod)"/>
           </Gruppo>
 
           <Gruppo titolo="Auto">
@@ -166,7 +181,7 @@ export const ModellinoPagina = {
             ].filter(r => r.valore);
         }
     },
-    methods: { puoModificare },
+    methods: { puoModificare, nomeCategoria },
     setup() { return { db, L, C }; }
 };
 
@@ -202,6 +217,7 @@ export const ModellinoFoglio = {
           <CampoTesto v-model="m.numero" etichetta="Numero" segnaposto="es. 42A"/>
           <CampoScelta v-model="m.casa" etichetta="Casa" :opzioni="opzioniCase"/>
           <CampoTesto v-model="m.scaffale" etichetta="Posto" segnaposto="1–5, sala, camera…" :suggerimenti="posti"/>
+          <CampoTesto v-model="m.cod" etichetta="Categoria" segnaposto="es. A1" :suggerimenti="categorie"/>
         </Gruppo>
 
         <Gruppo titolo="Auto">
@@ -243,6 +259,8 @@ export const ModellinoFoglio = {
         valido() { return [this.m.marca, this.m.modello, this.m.versione].some(t => (t ?? '').trim()); },
         opzioniCase() { return [...L.CASE.map(c => ({ valore: c.valore, nome: c.nome })), { valore: '', nome: 'Non indicata' }]; },
         opzioniGeneri() { return [...L.GENERI, { valore: '', nome: 'Non indicato' }]; },
+        // Codici della legenda e già usati, per i suggerimenti mentre si scrive.
+        categorie() { return [...new Set([...Object.keys(legenda()), ...L.valoriUsati(db.modellini, 'cod')])].sort((a, b) => a.localeCompare(b, 'it', { numeric: true })); },
         posti() { return [...new Set([...L.POSTI, ...L.valoriUsati(db.modellini, 'scaffale')])]; },
         scale() { return [...new Set([...L.SCALE, ...L.valoriUsati(db.modellini, 'scala')])]; }
     },

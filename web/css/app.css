@@ -289,8 +289,9 @@ a { color: var(--accento); text-decoration: none; }
 .laterale-utente small { color: var(--secondario); font-size: min(12rem / 17, 16.2px); }
 .laterale-utente .avatar { background: linear-gradient(180deg, color-mix(in srgb, var(--accento) 70%, #fff), var(--accento)); }
 
-/* Finestre medie: barra laterale a sole icone */
-@media (max-width: 1180px) {
+/* Finestre medie: barra laterale a sole icone (senza categorie, che restano nel pulsante "Categorie") */
+@media (max-width: 1000px) {
+    .laterale-categorie { display: none !important; }
     .largo { --laterale-larghezza: 68px; --colonna: 340px; }
     .barra-laterale { align-items: center; padding-left: 8px; padding-right: 8px; }
     .marchio span, .laterale-voce .laterale-nome, .laterale-utente .laterale-nome { display: none; }
@@ -583,3 +584,30 @@ button.laterale-utente:hover, button.laterale-utente.attiva { background: var(--
 .barra-piena { display: block; height: 100%; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--accento); }
 .barra-piena.altri { background: var(--secondario); opacity: .55; }
 .barra-valore { font-size: .88em; text-align: right; font-variant-numeric: tabular-nums; color: var(--secondario); }
+
+/* ---- Categorie (A1 = 911 GT3…): barra laterale e foglio ---- */
+.laterale-voci { flex: none; }
+.laterale-categorie { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 14px -4px 8px; }
+.laterale-titolo { padding: 0 12px 6px; font-size: min(12rem / 17, 16px); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--secondario); }
+.laterale-categorie .elenco-categorie { overflow-y: auto; min-height: 0; padding: 0 4px; }
+.elenco-categorie { display: flex; flex-direction: column; gap: 1px; }
+.voce-categoria { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 8px; border-radius: 8px; text-align: left;
+    font-size: min(14rem / 17, 18.9px); color: var(--testo); }
+.voce-categoria:hover { background: var(--riempimento); }
+.voce-categoria.attiva { background: color-mix(in srgb, var(--accento) 18%, transparent); font-weight: 600; }
+.codice-categoria { flex: none; min-width: 30px; padding: 1px 5px; border-radius: 6px; text-align: center; font-size: .82em; font-weight: 700;
+    font-variant-numeric: tabular-nums; color: var(--accento); background: color-mix(in srgb, var(--accento) 12%, transparent); }
+.voce-categoria.attiva .codice-categoria { color: #fff; background: var(--accento); }
+.codice-categoria.tutte { color: var(--secondario); background: var(--riempimento); }
+.nome-categoria { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quanti-categoria { flex: none; font-size: .85em; color: var(--secondario); font-variant-numeric: tabular-nums; }
+.elenco-categorie.in-foglio { background: var(--cella); border-radius: var(--raggio); padding: 6px; }
+.elenco-categorie.in-foglio .voce-categoria { padding: 10px 10px; }
+.nota-categorie { margin: 0 4px 10px; font-size: .88em; color: var(--secondario); }
+.filtro-categorie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 10px; }
+.pillola-categorie, .pillola-categoria { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px;
+    font-size: min(14rem / 17, 18.9px); font-weight: 600; background: var(--riempimento); color: var(--testo); }
+.pillola-categorie .icona { color: var(--accento); }
+.pillola-categorie.attiva { background: color-mix(in srgb, var(--accento) 16%, transparent); }
+.pillola-categoria { background: var(--accento); color: #fff; max-width: 100%; }
+.pillola-categoria .icona { opacity: .85; }

@@ -4,6 +4,7 @@ import { db } from '../store.js';
 import { apri, indietro } from '../nav.js';
 import * as L from '../logic.js';
 import * as C from '../catalogo.js';
+import { filtraCategorie } from '../categorie.js';
 
 const CHIAVE_POSIZIONE = 'modellini.vetrina';
 
@@ -56,10 +57,10 @@ export const Vetrina = {
       </Teleport>`,
     data() { return { indice: 0 }; },
     computed: {
-        // Stessa scelta di casa dell'elenco (Tutte / Dolonne / Milano).
+        // Stesse scelte dell'elenco: casa (Tutte / Dolonne / Milano) e categorie.
         elenco() {
             const casa = localStorage.getItem('modellini.casa') ?? 'tutte';
-            const scelti = casa === 'tutte' ? db.modellini : db.modellini.filter(m => m.casa === casa);
+            const scelti = filtraCategorie(casa === 'tutte' ? db.modellini : db.modellini.filter(m => m.casa === casa));
             return [...scelti].sort(C.confrontaCatalogo);
         },
         sezioni() {
@@ -76,6 +77,8 @@ export const Vetrina = {
         sezioneAttuale() { return this.categoria ? C.chiaveSezione(this.categoria) : ''; }
     },
     watch: {
+        // Cambiando categorie o casa l'elenco si accorcia: si riparte dal primo.
+        elenco(nuovo) { if (this.indice >= nuovo.length) this.$nextTick(() => this.vai(0, false)); },
         indice(i) {
             if (this.attuale) sessionStorage.setItem(CHIAVE_POSIZIONE, this.attuale.id);
             this.$nextTick(() => this.$refs.sezioni?.querySelector('.attiva')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }));

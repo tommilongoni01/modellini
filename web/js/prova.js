@@ -1,6 +1,6 @@
 // Dati INVENTATI per la modalità prova (config.js vuoto): servono solo a vedere come funziona l'app.
 // Numeri, codici e note sono di fantasia; nessun dato della collezione vera.
-import { salvaMolti } from './store.js';
+import { salva, salvaMolti } from './store.js';
 import { nuovoModellino } from './logic.js';
 
 const ESEMPI = [
@@ -36,4 +36,9 @@ export async function inizializzaProva() {
     const righe = ESEMPI.map(([numero, casa, scaffale, cod, marca, modello, tipo, versione, genere, colore, anno, scala, produttore, codice, tiratura, extra]) =>
         nuovoModellino({ numero, casa, scaffale, cod, marca, modello, tipo, versione, genere, colore, anno, scala, produttore, codice, tiratura, ...extra }));
     await salvaMolti('modellini', righe);
+    // Legenda delle categorie, inventata come il resto.
+    await salva('impostazioni', { chiave: 'gruppi', valore: {
+        A1: 'GT3', A2: 'GT3 Cup', A3: 'GT3 RS', A4: 'GT3 R', D1: 'Carrera RS classiche', E1: 'Speedster', F: 'GTS',
+        I: '918', J: 'RSR', K1: '919', M1: 'Cayman', N1: 'Turbo', N2: 'Carrera', O1: 'Altre Porsche', P: 'Altre marche'
+    } });
 }

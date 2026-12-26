@@ -9,6 +9,7 @@ import * as impostazioni from './views/impostazioni.js';
 import { Vetrina } from './views/vetrina.js';
 import { Cerca } from './views/cerca.js';
 import { Statistiche } from './views/statistiche.js';
+import { ElencoCategorie } from './views/categorie.js';
 import * as f from './format.js';
 
 // Errori visibili sullo schermo: utili quando l'app è installata sulla Home e non c'è la console.
@@ -54,7 +55,7 @@ const PaginaDellaPila = {
 };
 
 const App = {
-    components: { Accesso, NonAutorizzato, PaginaDellaPila },
+    components: { Accesso, NonAutorizzato, PaginaDellaPila, ElencoCategorie },
     template: `
       <div v-if="!stato.pronto" class="caricamento" role="status" aria-label="Caricamento"><img src="icone/icona-180.png" alt=""><span>Modellini</span></div>
       <Accesso v-else-if="!stato.utente"/>
@@ -78,6 +79,11 @@ const App = {
                 <span class="laterale-nome">{{ etichette[s].nome }}</span>
               </button>
             </nav>
+            <!-- Categorie (A1 = 911 GT3…): un tocco filtra la collezione -->
+            <div class="laterale-categorie">
+              <div class="laterale-titolo">Categorie</div>
+              <ElencoCategorie @scelta="mostraCollezione"/>
+            </div>
             <button type="button" class="laterale-utente" :class="{ attiva: nav.scheda === 'impostazioni' }" title="Impostazioni" @click="cambiaScheda('impostazioni')">
               <span class="avatar" style="width:32px;height:32px;font-size:13px">{{ (stato.membro.nome || stato.membro.email).slice(0, 1).toUpperCase() }}</span>
               <span class="laterale-nome">
@@ -108,6 +114,11 @@ const App = {
         addEventListener('offline', () => { inLinea.value = false; });
         return {
             stato, nav, cima, inLinea, cambiaScheda, puoModificare, f, SCHEDE, etichette: ETICHETTE,
+            // Scelta una categoria si torna all'elenco della collezione (la vetrina, se aperta, resta e si filtra).
+            mostraCollezione() {
+                if (nav.scheda !== 'collezione') cambiaScheda('collezione');
+                if (nav.pile.collezione.at(-1)?.nome !== 'vetrina') nav.pile.collezione = [];
+            },
             // Sulla barra laterale le Impostazioni stanno in fondo, sulla riga dell'utente.
             schede: SCHEDE.filter(s => s !== 'impostazioni'),
             radice: computed(() => RADICI[nav.scheda]),
