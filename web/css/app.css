@@ -611,3 +611,17 @@ button.laterale-utente:hover, button.laterale-utente.attiva { background: var(--
 .pillola-categorie.attiva { background: color-mix(in srgb, var(--accento) 16%, transparent); }
 .pillola-categoria { background: var(--accento); color: #fff; max-width: 100%; }
 .pillola-categoria .icona { opacity: .85; }
+
+/* ---- Suggerimenti sotto i campi (valori già usati, da toccare) ---- */
+.campo.con-suggerimenti { flex-wrap: wrap; }
+.suggerimenti { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 6px; }
+.suggerimento { padding: 5px 11px; border-radius: 99px; font-size: min(14rem / 17, 18.9px); background: var(--riempimento); color: var(--testo); }
+.suggerimento:active, .suggerimento:hover { background: color-mix(in srgb, var(--accento) 16%, transparent); }
+
+/* ---- Campo Categoria con legenda da toccare ---- */
+.campo-categoria { cursor: pointer; }
+.valore-categoria { flex: 1; text-align: right; color: var(--secondario); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.valore-categoria.nessuna { color: var(--terziario); }
+.campo-categoria .icona { color: var(--terziario); }
+.legenda-categorie { flex-direction: column; align-items: stretch; gap: 1px; padding: 6px 10px 8px; max-height: 340px; overflow-y: auto; }
+.codice-categoria.natale { background: color-mix(in srgb, var(--verde) 18%, transparent); }

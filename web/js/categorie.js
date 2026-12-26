@@ -16,6 +16,10 @@ watch(() => [...filtroCategorie.scelte], v => localStorage.setItem(CHIAVE, JSON.
 
 const codice = m => (m.cod ?? '').trim();
 
+/// Voce speciale del filtro: i modellini segnati come edizione di Natale (Xmas).
+export const NATALE = '__natale';
+const appartiene = (m, scelta) => scelta === NATALE ? !!m.natale : codice(m) === scelta;
+
 /// Legenda salvata nelle impostazioni: { A1: '911 GT3 / touring', … }.
 export const legenda = () => db.impostazioni.find(r => r.chiave === 'gruppi')?.valore ?? {};
 
@@ -23,7 +27,7 @@ export const legenda = () => db.impostazioni.find(r => r.chiave === 'gruppi')?.v
 export const descrizione = cod => (cod ? legenda()[cod] : 'Senza categoria') ?? '';
 
 /// "A1 · 911 GT3 / touring" (o solo "A1" se manca la descrizione).
-export const nomeCategoria = cod => cod ? [cod, legenda()[cod]].filter(Boolean).join(' · ') : 'Senza categoria';
+export const nomeCategoria = cod => cod === NATALE ? 'Xmas' : cod ? [cod, legenda()[cod]].filter(Boolean).join(' · ') : 'Senza categoria';
 
 /// Tutte le categorie (della legenda e quelle usate), in ordine A1, A2… P, con quanti modellini hanno.
 export function elencoCategorie(modellini) {
@@ -39,7 +43,7 @@ export function elencoCategorie(modellini) {
 /// Solo i modellini delle categorie scelte (tutti se non ne è scelta nessuna).
 export function filtraCategorie(modellini) {
     const scelte = filtroCategorie.scelte;
-    return scelte.length ? modellini.filter(m => scelte.includes(codice(m))) : modellini;
+    return scelte.length ? modellini.filter(m => scelte.some(s => appartiene(m, s))) : modellini;
 }
 
 export function alternaCategoria(cod) {

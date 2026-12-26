@@ -1,7 +1,7 @@
 // Servizio offline: i file dell'app restano in cache, così si apre anche senza rete.
 // I dati e le foto già viste restano sul dispositivo (store.js), quindi offline si consulta tutto in lettura.
 // Cambia VERSIONE a ogni aggiornamento dei file web.
-const VERSIONE = 'modellini-6';
+const VERSIONE = 'modellini-7';
 
 self.addEventListener('install', evento => {
     self.skipWaiting();

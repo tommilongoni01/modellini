@@ -4,8 +4,8 @@ import { apri, indietro } from '../nav.js';
 import { preparaFoto } from '../immagini.js';
 import * as L from '../logic.js';
 import * as C from '../catalogo.js';
-import { filtroCategorie, filtraCategorie, nomeCategoria, alternaCategoria, azzeraCategorie, legenda } from '../categorie.js';
-import { FoglioCategorie } from './categorie.js';
+import { filtroCategorie, filtraCategorie, nomeCategoria, alternaCategoria, azzeraCategorie } from '../categorie.js';
+import { FoglioCategorie, SceltaCategoria } from './categorie.js';
 
 // Scelte dell'elenco ricordate su questo dispositivo.
 const ricorda = (chiave, predefinito) => localStorage.getItem(`modellini.${chiave}`) ?? predefinito;
@@ -193,6 +193,7 @@ const COLONNE = ['id', 'numero', 'casa', 'scaffale', 'cod', 'marca', 'modello', 
     'scala', 'produttore', 'codice', 'tiratura', 'natale', 'scatola', 'modificata', 'note', 'descrizione', 'foto'];
 
 export const ModellinoFoglio = {
+    components: { SceltaCategoria },
     props: { modellino: Object },
     emits: ['chiudi'],
     template: `
@@ -217,7 +218,7 @@ export const ModellinoFoglio = {
           <CampoTesto v-model="m.numero" etichetta="Numero" segnaposto="es. 42A"/>
           <CampoScelta v-model="m.casa" etichetta="Casa" :opzioni="opzioniCase"/>
           <CampoTesto v-model="m.scaffale" etichetta="Posto" segnaposto="1–5, sala, camera…" :suggerimenti="posti"/>
-          <CampoTesto v-model="m.cod" etichetta="Categoria" segnaposto="es. A1" :suggerimenti="categorie"/>
+          <SceltaCategoria v-model="m.cod"/>
         </Gruppo>
 
         <Gruppo titolo="Auto">
@@ -226,7 +227,7 @@ export const ModellinoFoglio = {
           <CampoTesto v-model="m.tipo" etichetta="Tipo" segnaposto="es. 992.1" :suggerimenti="usati('tipo')"/>
           <CampoTesto v-model="m.versione" etichetta="Versione" segnaposto="es. GT3 RS" :suggerimenti="usati('versione')"/>
           <CampoScelta v-model="m.genere" etichetta="Stradale o corsa" :opzioni="opzioniGeneri"/>
-          <CampoTesto v-model="m.colore" etichetta="Colore"/>
+          <CampoTesto v-model="m.colore" etichetta="Colore" :suggerimenti="usati('colore')"/>
           <CampoNumero v-model="m.anno" etichetta="Anno" segnaposto="es. 2024"/>
         </Gruppo>
 
@@ -259,8 +260,6 @@ export const ModellinoFoglio = {
         valido() { return [this.m.marca, this.m.modello, this.m.versione].some(t => (t ?? '').trim()); },
         opzioniCase() { return [...L.CASE.map(c => ({ valore: c.valore, nome: c.nome })), { valore: '', nome: 'Non indicata' }]; },
         opzioniGeneri() { return [...L.GENERI, { valore: '', nome: 'Non indicato' }]; },
-        // Codici della legenda e già usati, per i suggerimenti mentre si scrive.
-        categorie() { return [...new Set([...Object.keys(legenda()), ...L.valoriUsati(db.modellini, 'cod')])].sort((a, b) => a.localeCompare(b, 'it', { numeric: true })); },
         posti() { return [...new Set([...L.POSTI, ...L.valoriUsati(db.modellini, 'scaffale')])]; },
         scale() { return [...new Set([...L.SCALE, ...L.valoriUsati(db.modellini, 'scala')])]; }
     },

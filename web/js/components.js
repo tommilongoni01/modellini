@@ -171,22 +171,45 @@ export const Foglio = {
 };
 
 // ---- Campi ----------------------------------------------------------------
-let contatoreElenchi = 0;
 
 /// Campo di testo. "suggerimenti": valori già usati, proposti mentre si scrive (marche, produttori…).
+// Confronto senza maiuscole e accenti, per i suggerimenti.
+const semplice = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+/// Campo di testo. Con "suggerimenti" (valori già usati, dal più frequente) mostra sotto il campo
+/// i valori che corrispondono a ciò che si scrive, da toccare (Safari su iPad mostra male le datalist).
 export const CampoTesto = {
     props: { etichetta: String, modelValue: String, segnaposto: String, multilinea: Boolean, tipo: { type: String, default: 'text' }, suggerimenti: Array },
     emits: ['update:modelValue'],
     template: `
-      <label class="campo" :class="{ multilinea }">
+      <label class="campo" :class="{ multilinea, 'con-suggerimenti': aperto && scelte.length }">
         <span v-if="etichetta" class="campo-etichetta">{{ etichetta }}</span>
         <textarea v-if="multilinea" :value="modelValue" :placeholder="segnaposto" rows="3"
                   @input="$emit('update:modelValue', $event.target.value)"></textarea>
-        <input v-else :type="tipo" :value="modelValue" :placeholder="segnaposto ?? etichetta" :list="suggerimenti?.length ? idElenco : null"
-               autocapitalize="sentences" @input="$emit('update:modelValue', $event.target.value)">
-        <datalist v-if="suggerimenti?.length" :id="idElenco"><option v-for="s in suggerimenti.slice(0, 60)" :key="s" :value="s"/></datalist>
+        <input v-else :type="tipo" :value="modelValue" :placeholder="segnaposto ?? etichetta" autocomplete="off"
+               autocapitalize="sentences" @input="$emit('update:modelValue', $event.target.value)"
+               @focus="aperto = true" @blur="aperto = false">
+        <span v-if="aperto && scelte.length" class="suggerimenti" role="listbox" :aria-label="'Suggerimenti per ' + etichetta">
+          <button v-for="s in scelte" :key="s" type="button" class="suggerimento" role="option"
+                  @pointerdown.prevent @mousedown.prevent @click="scegli(s)">{{ s }}</button>
+        </span>
       </label>`,
-    data() { return { idElenco: `suggerimenti-${++contatoreElenchi}` }; }
+    data() { return { aperto: false }; },
+    computed: {
+        // Prima i valori che iniziano con ciò che si scrive, poi quelli che lo contengono; al massimo 8.
+        scelte() {
+            if (!this.suggerimenti?.length) return [];
+            const scritto = semplice(this.modelValue);
+            if (!scritto) return this.suggerimenti.slice(0, 8);
+            const altri = this.suggerimenti.filter(s => semplice(s) !== scritto);
+            const inizio = altri.filter(s => semplice(s).startsWith(scritto));
+            const dentro = altri.filter(s => !semplice(s).startsWith(scritto) && semplice(s).includes(scritto));
+            return [...inizio, ...dentro].slice(0, 8);
+        }
+    },
+    methods: {
+        scegli(valore) { this.$emit('update:modelValue', valore); this.aperto = false; document.activeElement?.blur(); }
+    }
 };
 
 export const CampoNumero = {
